@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStudentAccessContext, isItemAccessible } from "@/lib/recordings/access-logic";
@@ -22,7 +23,8 @@ export async function GET(
         class_id,
         release_at,
         published,
-        file_url
+        file_url,
+        class_groups (id, is_active)
       `)
       .eq("id", id)
       .single();
@@ -31,6 +33,23 @@ export async function GET(
       return NextResponse.json(
         { error: "Material not found" },
         { status: 404 }
+      );
+    }
+
+    // Same visibility rules as the student materials list: not before the release date
+    // (UTC date, matching lib/materials/student-materials.ts) and never for an inactive class.
+    const today = new Date().toISOString().split("T")[0];
+    const classGroup = Array.isArray(material.class_groups)
+      ? material.class_groups[0]
+      : material.class_groups;
+
+    if (
+      String(material.release_at ?? "").slice(0, 10) > today ||
+      (classGroup && (classGroup as { is_active?: boolean }).is_active === false)
+    ) {
+      return NextResponse.json(
+        { error: "Access denied" },
+        { status: 403 }
       );
     }
 
@@ -83,6 +102,8 @@ export async function GET(
     return NextResponse.redirect(signedData.signedUrl);
 
   } catch (error) {
+    // Let Next.js handle its own redirects (e.g. signed out / other device) instead of a 500.
+    unstable_rethrow(error);
     console.error("Material Secure Download Error:", error);
     return NextResponse.json(
       { error: "Failed to securely access material" },

@@ -32,7 +32,7 @@ export default function RecordingThumbnail({
 
   if (!currentSource || effectiveLevel >= sources.length) {
     return (
-      <div className={`flex h-full w-full items-center justify-center bg-slate-100 ${className}`}>
+      <div className={`flex h-full w-full items-center justify-center bg-slate-100 dark:bg-slate-800 ${className}`}>
         <svg className="h-10 w-10 text-slate-300" fill="currentColor" viewBox="0 0 24 24">
           <path d="M8 5v14l11-7z" />
         </svg>

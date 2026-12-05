@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main, master]
 
+# The workflow only reads the repository; give its token nothing more.
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Run Lint, Types & Tests
@@ -27,11 +31,13 @@ jobs:
       - name: Run Linter
         run: npm run lint
 
-      - name: Run TypeScript Compiler Check
+      # Builds against the local fixture proxy with synthetic, non-secret settings, so CI
+      # needs no production credentials and the E2E run below uses this exact build.
+      - name: Build
         run: npm run build
         env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54400
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: synthetic-ci-anon-key-not-a-secret
         
       - name: Run Unit & Component Tests (Vitest)
         run: npm run test:run
@@ -39,13 +45,20 @@ jobs:
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps
 
+      # Playwright starts the fixture proxy and the app (see playwright.config.ts). The 17
+      # homepage tests are required here: a missing or unreachable fixture fails this step.
+      # Real student sign-in, playback and PDF checks run locally against a disposable
+      # Supabase stack (no student credentials exist in CI, so those specs skip).
       - name: Run E2E Tests (Playwright)
         run: npm run test:e2e:chromium
         env:
           E2E_BASE_URL: http://localhost:3000
-          # Authenticated test credentials are run locally via .env.test
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          E2E_FIXTURE_CONTROL_URL: http://127.0.0.1:54400
+          E2E_REQUIRE_FIXTURE: "1"
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54400
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: synthetic-ci-anon-key-not-a-secret
+          SUPABASE_SERVICE_ROLE_KEY: synthetic-ci-service-key-not-a-secret
+          SUPABASE_UPSTREAM: http://127.0.0.1:9
 
       - name: Upload Playwright Report
         uses: actions/upload-artifact@v7

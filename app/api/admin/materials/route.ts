@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { checkMaterialUpload } from "@/lib/materials/upload-policy";
 import { grantNewReleaseAccess } from "@/lib/admin/grant-manager";
 import { createAuditLog } from "@/lib/audit/audit-log";
 import { extractStoragePath } from "@/lib/utils/storage";
@@ -67,22 +68,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (file.size > 50 * 1024 * 1024) {
+    const uploadCheck = checkMaterialUpload(file);
+    if (!uploadCheck.ok) {
       return NextResponse.json(
-        { error: "File size exceeds 50MB limit" },
+        { error: uploadCheck.error },
         { status: 400 }
       );
     }
 
-    const fileExt = file.name.split(".").pop();
-    const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+    const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${uploadCheck.extension}`;
     const filePath = `materials/${fileName}`;
 
     const { error: uploadError } = await adminSupabase.storage
       .from("materials")
       .upload(filePath, file, {
         upsert: false,
-        contentType: file.type || "application/pdf",
+        contentType: uploadCheck.contentType,
       });
 
     if (uploadError) {
@@ -171,22 +172,22 @@ export async function PUT(request: NextRequest) {
     };
 
     if (file && file.size > 0) {
-      if (file.size > 50 * 1024 * 1024) {
+      const uploadCheck = checkMaterialUpload(file);
+      if (!uploadCheck.ok) {
         return NextResponse.json(
-          { error: "File size exceeds 50MB limit" },
+          { error: uploadCheck.error },
           { status: 400 }
         );
       }
 
-      const fileExt = file.name.split(".").pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${uploadCheck.extension}`;
       const filePath = `materials/${fileName}`;
 
       const { error: uploadError } = await adminSupabase.storage
         .from("materials")
         .upload(filePath, file, {
           upsert: false,
-          contentType: file.type || "application/pdf",
+          contentType: uploadCheck.contentType,
         });
 
       if (uploadError) {

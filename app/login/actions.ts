@@ -7,11 +7,19 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit/audit-log";
 import { safeNextPath } from "@/lib/utils/safe-redirect";
+import { userAgentFingerprintHash } from "@/lib/security/ua-fingerprint";
+import { isLoginThrottled } from "@/lib/security/login-throttle";
 
 export async function login(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const next = safeNextPath(formData.get("next"), "/dashboard");
+
+  // Soft per-email throttle on top of Supabase's own per-IP rate limiting.
+  if (await isLoginThrottled(email)) {
+    redirect("/login?error=rate_limited");
+  }
+
   const supabase = await createClient();
 
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -82,6 +90,40 @@ export async function login(formData: FormData) {
     return redirect("/admin");
   }
 
+  // --- SINGLE DEVICE RESTRICTION FOR STUDENTS ---
+  // Set before any further redirect, so students sent to /change-password on their
+  // first sign-in are covered by the lock as well.
+  if (userRole === "student") {
+    const lockId = crypto.randomUUID();
+
+    // Browser family + OS only, so automatic browser updates don't log students out.
+    const headersList = await headers();
+    const uaHash = userAgentFingerprintHash(headersList.get("user-agent"));
+
+    const adminSupabase = createAdminClient();
+    const { error: lockError } = await adminSupabase
+      .from("profiles")
+      .update({
+        current_session_lock: lockId,
+        current_session_user_agent_hash: uaHash
+      })
+      .eq("id", user.id);
+
+    if (lockError) {
+      console.error("Failed to set student session lock:", lockError);
+    }
+
+    const cookieStore = await cookies();
+    cookieStore.set("student_session_lock", lockId, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7 // 1 week
+    });
+  }
+  // ----------------------------------------------
+
   // Check if student must change password on first login
   if (profile?.must_change_password) {
     return redirect("/change-password?required=true");
@@ -92,34 +134,6 @@ export async function login(formData: FormData) {
     return redirect("/dashboard");
   }
 
-  // --- SINGLE DEVICE RESTRICTION FOR STUDENTS ---
-  if (userRole === "student") {
-    const lockId = crypto.randomUUID();
-    
-    // Hash User-Agent
-    const headersList = await headers();
-    const userAgent = headersList.get("user-agent") || "unknown";
-    const uaHash = crypto.createHash("sha256").update(userAgent).digest("hex");
-
-    const adminSupabase = createAdminClient();
-    await adminSupabase
-      .from("profiles")
-      .update({ 
-        current_session_lock: lockId,
-        current_session_user_agent_hash: uaHash 
-      })
-      .eq("id", user.id);
-
-    const cookieStore = await cookies();
-    cookieStore.set("student_session_lock", lockId, { 
-      httpOnly: true, 
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 7 // 1 week
-    });
-  }
-  // ----------------------------------------------
 
   // Students go to their intended destination or dashboard
   return redirect(next);
@@ -150,7 +164,7 @@ export async function logout() {
       const adminSupabase = createAdminClient();
       await adminSupabase
         .from("profiles")
-        .update({ current_session_lock: null })
+        .update({ current_session_lock: null, current_session_user_agent_hash: null })
         .eq("id", user.id);
       
       const cookieStore = await cookies();
@@ -188,7 +202,9 @@ export async function updatePassword(formData: FormData) {
     return redirect("/change-password?error=update_failed");
   }
 
-  await supabase.from("profiles").update({ must_change_password: false }).eq("id", user.id);
+  // Protected profile flags are written by the server only; the password change above
+  // has already succeeded for this user.
+  await createAdminClient().from("profiles").update({ must_change_password: false }).eq("id", user.id);
 
   // We need to fetch role
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();

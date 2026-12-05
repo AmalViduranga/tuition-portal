@@ -16,7 +16,7 @@ export function PasswordChangeForm() {
     const password = formData.get("password") as string;
     const confirm = formData.get("confirm") as string;
 
-    if (password.length < 6) return setMessage({ error: "Password must be at least 6 characters" });
+    if (password.length < 8) return setMessage({ error: "Password must be at least 8 characters" });
     if (password !== confirm) return setMessage({ error: "Passwords do not match" });
 
     startTransition(async () => {
@@ -47,7 +47,7 @@ export function PasswordChangeForm() {
           label="New Password" 
           name="password" 
           type="password" 
-          placeholder="Min 6 characters"
+          placeholder="Min 8 characters"
           required 
         />
         <Input 

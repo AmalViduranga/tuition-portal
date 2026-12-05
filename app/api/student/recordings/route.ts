@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { loadStudentRecordings } from "@/lib/recordings/student-recordings";
 
@@ -27,6 +28,7 @@ export async function GET(request: NextRequest) {
       accessible_classes: data.accessible_classes,
     });
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error loading student recordings:", error);
     return NextResponse.json(
       { error: "Could not load recordings. Please try again." },

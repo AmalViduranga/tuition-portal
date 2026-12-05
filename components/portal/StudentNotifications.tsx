@@ -86,7 +86,7 @@ export default function StudentNotifications() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-card rounded-lg border border-border z-50 overflow-hidden flex flex-col max-h-[80vh]">
+        <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 bg-card rounded-lg border border-border z-50 overflow-hidden flex flex-col max-h-[80vh]">
           <div className="px-4 py-3 border-b border-border flex items-center justify-between bg-muted/60">
             <h3 className="text-sm font-semibold text-foreground">Notifications</h3>
             <div className="flex items-center gap-2">
@@ -119,7 +119,7 @@ export default function StudentNotifications() {
                     e.stopPropagation();
                     handleMarkSeen(item, false);
                   }}
-                  className="absolute top-2 right-2 p-1 text-muted-foreground hover:text-foreground rounded transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  className="absolute top-2 right-2 p-1 text-muted-foreground hover:text-foreground rounded transition-colors sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                   aria-label="Dismiss"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />

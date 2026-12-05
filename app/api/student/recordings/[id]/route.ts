@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 
 /**
@@ -50,7 +51,15 @@ export async function GET(
       ? recording.class_groups[0]
       : recording?.class_groups;
 
-    if (!recording || (classGroup && (classGroup as { is_active?: boolean }).is_active === false)) {
+    // Not before the release date (UTC date, matching lib/recordings/student-recordings.ts).
+    const today = new Date().toISOString().split("T")[0];
+    const notYetReleased = !!recording && String(recording.release_at ?? "").slice(0, 10) > today;
+
+    if (
+      !recording ||
+      notYetReleased ||
+      (classGroup && (classGroup as { is_active?: boolean }).is_active === false)
+    ) {
       return NextResponse.json(
         { error: "Recording not found or you do not have access" },
         { status: 404 },
@@ -72,6 +81,7 @@ export async function GET(
       },
     });
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error fetching recording:", error);
     return NextResponse.json(
       { error: "Could not load this recording. Please try again." },

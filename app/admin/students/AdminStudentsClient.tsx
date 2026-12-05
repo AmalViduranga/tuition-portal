@@ -192,8 +192,8 @@ export default function AdminStudentsPage({ initialStudents }: { initialStudents
       setFormError("Please enter a valid email address.");
       return;
     }
-    if (formData.password.trim().length > 0 && formData.password.trim().length < 6) {
-      setFormError("Password must be at least 6 characters, or leave blank to auto-generate.");
+    if (formData.password.trim().length > 0 && formData.password.trim().length < 8) {
+      setFormError("Password must be at least 8 characters, or leave blank to auto-generate.");
       return;
     }
 
@@ -334,8 +334,8 @@ export default function AdminStudentsPage({ initialStudents }: { initialStudents
       header: "Name",
       render: (student: Student) => (
         <div>
-          <p className="font-medium text-slate-900">{student.full_name}</p>
-          <p className="text-xs text-slate-500">{student.id.slice(0, 8)}...</p>
+          <p className="font-medium text-slate-900 dark:text-slate-100">{student.full_name}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{student.id.slice(0, 8)}...</p>
         </div>
       ),
     },
@@ -414,8 +414,8 @@ export default function AdminStudentsPage({ initialStudents }: { initialStudents
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Students</h1>
-          <p className="text-sm text-slate-600 mt-1">Manage student accounts and access</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Students</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">Manage student accounts and access</p>
         </div>
         <Button
           onClick={() => {
@@ -430,7 +430,7 @@ export default function AdminStudentsPage({ initialStudents }: { initialStudents
 
       {createSuccess && (
         <div
-          className="rounded-lg border border-emerald-200 bg-emerald-50/90 px-4 py-3 text-sm text-emerald-950 shadow-sm"
+          className="rounded-lg border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/90 dark:bg-emerald-950/40 px-4 py-3 text-sm text-emerald-950 dark:text-emerald-100 shadow-sm"
           role="status"
         >
           <p className="font-medium">Student account created successfully.</p>
@@ -440,7 +440,7 @@ export default function AdminStudentsPage({ initialStudents }: { initialStudents
                 A temporary password was generated. Share it with the student securely (this message is
                 not shown again):
               </p>
-              <code className="block rounded-md bg-white/80 px-3 py-2 font-mono text-xs text-slate-800 ring-1 ring-emerald-100">
+              <code className="block rounded-md bg-white/80 dark:bg-slate-900 px-3 py-2 font-mono text-xs text-slate-800 dark:text-slate-200 ring-1 ring-emerald-100 dark:ring-emerald-900">
                 {createSuccess.temporaryPassword}
               </code>
             </div>
@@ -464,7 +464,7 @@ export default function AdminStudentsPage({ initialStudents }: { initialStudents
 
       {resetPasswordSuccess && (
         <div
-          className="rounded-lg border border-blue-200 bg-blue-50/90 px-4 py-3 text-sm text-blue-950 shadow-sm"
+          className="rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50/90 dark:bg-blue-950/40 px-4 py-3 text-sm text-blue-950 dark:text-blue-100 shadow-sm"
           role="status"
         >
           <p className="font-medium">Password reset successfully for {resetPasswordSuccess.studentName}.</p>
@@ -472,7 +472,7 @@ export default function AdminStudentsPage({ initialStudents }: { initialStudents
             <p>
               A temporary password was generated. Share it securely (this message is not shown again):
             </p>
-            <code className="block rounded-md bg-white/80 px-3 py-2 font-mono text-xs text-slate-800 ring-1 ring-blue-100">
+            <code className="block rounded-md bg-white/80 dark:bg-slate-900 px-3 py-2 font-mono text-xs text-slate-800 dark:text-slate-200 ring-1 ring-blue-100 dark:ring-blue-900">
               {resetPasswordSuccess.tempPassword}
             </code>
           </div>
@@ -503,13 +503,13 @@ export default function AdminStudentsPage({ initialStudents }: { initialStudents
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
           </div>
         ) : error ? (
-          <div className="text-center py-12 text-red-600">{error}</div>
+          <div className="text-center py-12 text-red-600 dark:text-red-400">{error}</div>
         ) : (
           <Table
             columns={columns}
             data={filteredStudents}
             emptyMessage="No students found"
-            className="border border-slate-200 rounded-lg overflow-hidden"
+            className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden"
           />
         )}
       </Card>
@@ -552,7 +552,7 @@ export default function AdminStudentsPage({ initialStudents }: { initialStudents
         }
       >
         <form id="create-student-form" onSubmit={handleSubmit} className="space-y-6">
-          <div className="rounded-lg border-blue-100 bg-blue-50/50 px-4 py-3 text-xs text-blue-700 leading-relaxed shadow-sm">
+          <div className="rounded-lg border-blue-100 dark:border-blue-900/60 bg-blue-50/50 dark:bg-blue-950/30 px-4 py-3 text-xs text-blue-700 dark:text-blue-300 leading-relaxed shadow-sm">
             <p className="font-semibold text-blue-800">Account Creation Only</p>
             <p className="mt-1">
               Adding a student here creates their login credentials. Content access (recordings/materials) will only be granted 
@@ -561,7 +561,7 @@ export default function AdminStudentsPage({ initialStudents }: { initialStudents
           </div>
           
           {formError && (
-            <div className="p-4 bg-red-50 border-l-4 border-red-500 rounded-r-lg text-sm text-red-700 shadow-sm animate-shake">
+            <div className="p-4 bg-red-50 dark:bg-red-950/40 border-l-4 border-red-500 rounded-r-lg text-sm text-red-700 dark:text-red-300 shadow-sm animate-shake">
               <p className="font-medium">Error creating account</p>
               <p className="mt-1 opacity-90">{formError}</p>
             </div>
@@ -569,7 +569,7 @@ export default function AdminStudentsPage({ initialStudents }: { initialStudents
 
           <div className="space-y-6">
             <section>
-              <h3 className="text-sm font-semibold text-slate-800 mb-4 border-b border-slate-100 pb-2">Basic Information</h3>
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-4 border-b border-slate-100 dark:border-slate-800 pb-2">Basic Information</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <Input
                   label="Full Name *"
@@ -591,7 +591,7 @@ export default function AdminStudentsPage({ initialStudents }: { initialStudents
             </section>
 
             <section>
-              <h3 className="text-sm font-semibold text-slate-800 mb-4 border-b border-slate-100 pb-2">Credentials</h3>
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-4 border-b border-slate-100 dark:border-slate-800 pb-2">Credentials</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <Input
                   label="Email Address *"
@@ -609,7 +609,7 @@ export default function AdminStudentsPage({ initialStudents }: { initialStudents
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   autoComplete="new-password"
-                  minLength={6}
+                  minLength={8}
                   helperText="Optional: Leave blank to generate secure password."
                 />
               </div>
@@ -617,20 +617,20 @@ export default function AdminStudentsPage({ initialStudents }: { initialStudents
 
             {/* Class Assignments are now managed via Enrollments button after creation */}
 
-            <section className="bg-slate-50 p-4 rounded-lg border border-slate-200">
+            <section className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg border border-slate-200 dark:border-slate-800">
               <label className="flex items-center gap-3 cursor-pointer">
                 <input
                   type="checkbox"
                   name="must_change_password"
                   checked={formData.must_change_password}
                   onChange={(e) => setFormData({ ...formData, must_change_password: e.target.checked })}
-                  className="rounded-md border-slate-300 text-blue-600 focus:ring-blue-500 h-5 w-5"
+                  className="rounded-md border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500 h-5 w-5"
                 />
-                <span className="text-sm font-semibold text-slate-800">
+                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                   Require password change on first login
                 </span>
               </label>
-              <p className="text-xs text-slate-500 mt-2 ml-8">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 ml-8">
                 Recommended for security. Forces the student to set their own private password immediately.
               </p>
             </section>
@@ -659,30 +659,30 @@ export default function AdminStudentsPage({ initialStudents }: { initialStudents
           {/* List existing enrollments */}
           <section>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Current Enrollments</h3>
+              <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">Current Enrollments</h3>
               {studentEnrollments.length > 0 && (
                 <Badge variant="success">{studentEnrollments.length} Active</Badge>
               )}
             </div>
             
             {enrollmentLoading && studentEnrollments.length === 0 ? (
-              <div className="flex items-center justify-center py-10 bg-slate-50 rounded-lg border border-dashed border-slate-200">
+              <div className="flex items-center justify-center py-10 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-dashed border-slate-200 dark:border-slate-800">
                 <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mr-2"></div>
-                <span className="text-sm text-slate-500 font-medium">Loading enrollments...</span>
+                <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">Loading enrollments...</span>
               </div>
             ) : studentEnrollments.length === 0 ? (
-              <div className="text-center py-10 bg-slate-50 rounded-lg border border-dashed border-slate-200">
-                <p className="text-sm text-slate-500 font-medium italic">No active enrollments found.</p>
+              <div className="text-center py-10 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-dashed border-slate-200 dark:border-slate-800">
+                <p className="text-sm text-slate-500 dark:text-slate-400 font-medium italic">No active enrollments found.</p>
               </div>
             ) : (
-              <div className="border border-slate-200 rounded-lg overflow-hidden shadow-sm">
+              <div className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden shadow-sm">
                 <Table
                   columns={[
-                    { key: "class", header: "Class", render: (e: StudentEnrollmentRow) => <span className="font-semibold text-slate-900">{e.class_name || "-"}</span> },
+                    { key: "class", header: "Class", render: (e: StudentEnrollmentRow) => <span className="font-semibold text-slate-900 dark:text-slate-100">{e.class_name || "-"}</span> },
                     { key: "mode", header: "Mode", render: (e: StudentEnrollmentRow) => <Badge variant={e.access_mode === "free_card" ? "success" : "default"}>{e.access_mode}</Badge> },
                     { key: "amount", header: "Amount", render: (e: StudentEnrollmentRow) => e.amount_paid > 0 ? `Rs. ${e.amount_paid}` : "-" },
                     { key: "start_date", header: "Start", render: (e: StudentEnrollmentRow) => <DateFormat date={e.start_access_date} format="short" /> },
-                    { key: "end_date", header: "End", render: (e: StudentEnrollmentRow) => e.access_end_date ? <DateFormat date={e.access_end_date} format="short" /> : <span className="text-slate-400">Lifetime</span> },
+                    { key: "end_date", header: "End", render: (e: StudentEnrollmentRow) => e.access_end_date ? <DateFormat date={e.access_end_date} format="short" /> : <span className="text-slate-500 dark:text-slate-400">Lifetime</span> },
                     { 
                       key: "actions", 
                       header: "", 
@@ -707,8 +707,8 @@ export default function AdminStudentsPage({ initialStudents }: { initialStudents
             )}
           </section>
 
-          <section className="bg-slate-50/50 p-6 rounded-lg border border-slate-200 shadow-inner">
-            <h3 className="text-sm font-bold text-slate-800 mb-5 uppercase tracking-wider">Add New Enrollment</h3>
+          <section className="bg-slate-50/50 dark:bg-slate-800/40 p-6 rounded-lg border border-slate-200 dark:border-slate-800 shadow-inner">
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-5 uppercase tracking-wider">Add New Enrollment</h3>
             <form id="add-enrollment-form" onSubmit={handleAddEnrollment} className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <Select

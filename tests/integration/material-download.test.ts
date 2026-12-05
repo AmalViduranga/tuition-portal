@@ -21,7 +21,10 @@ vi.mock('@/lib/audit/audit-log', () => ({
 }));
 
 describe('Material Download Route (Integration)', () => {
-  const mockRequireUser = async (user = { id: 'user-1', email: 'test@example.com' }) => {
+  const mockRequireUser = async (
+    user = { id: 'user-1', email: 'test@example.com' },
+    overrides: Record<string, unknown> = {},
+  ) => {
     const authModule = await import('@/lib/auth');
     (authModule.requireUser as Mock).mockResolvedValue({
       supabase: {
@@ -34,7 +37,8 @@ describe('Material Download Route (Integration)', () => {
                   class_id: 'class-1',
                   release_at: new Date().toISOString(),
                   published: true,
-                  file_url: 'https://xxx.supabase.co/storage/v1/object/public/materials/folder/file.pdf'
+                  file_url: 'https://xxx.supabase.co/storage/v1/object/public/materials/folder/file.pdf',
+                  ...overrides,
                 }
               })
             })
@@ -101,5 +105,56 @@ describe('Material Download Route (Integration)', () => {
     expect(res.status).toBe(403);
     const data = await res.json();
     expect(data.error).toBe('Access denied');
+  });
+
+  it('refuses a material whose release date is still in the future', async () => {
+    const future = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+    await mockRequireUser(undefined, { release_at: future });
+
+    const accessModule = await import('@/lib/recordings/access-logic');
+    (accessModule.isItemAccessible as Mock).mockReturnValue(true);
+
+    const req = new NextRequest('http://localhost:3000/api/student/materials/mat-1/download?action=download');
+    const res = await GET(req, { params: Promise.resolve({ id: 'mat-1' }) });
+
+    expect(res.status).toBe(403);
+  });
+
+  it('refuses a material that belongs to an inactive class', async () => {
+    await mockRequireUser(undefined, { class_groups: { id: 'class-1', is_active: false } });
+
+    const accessModule = await import('@/lib/recordings/access-logic');
+    (accessModule.isItemAccessible as Mock).mockReturnValue(true);
+
+    const req = new NextRequest('http://localhost:3000/api/student/materials/mat-1/download?action=view');
+    const res = await GET(req, { params: Promise.resolve({ id: 'mat-1' }) });
+
+    expect(res.status).toBe(403);
+  });
+
+  it('still serves a material released today in an active class', async () => {
+    const today = new Date().toISOString().split('T')[0];
+    await mockRequireUser(undefined, { release_at: today, class_groups: [{ id: 'class-1', is_active: true }] });
+
+    const accessModule = await import('@/lib/recordings/access-logic');
+    (accessModule.isItemAccessible as Mock).mockReturnValue(true);
+
+    const adminModule = await import('@/lib/supabase/admin');
+    (adminModule.createAdminClient as Mock).mockReturnValue({
+      storage: {
+        from: () => ({
+          createSignedUrl: vi.fn().mockResolvedValue({
+            data: { signedUrl: 'https://signed.url/today.pdf' },
+            error: null,
+          }),
+        }),
+      },
+    });
+
+    const req = new NextRequest('http://localhost:3000/api/student/materials/mat-1/download?action=download');
+    const res = await GET(req, { params: Promise.resolve({ id: 'mat-1' }) });
+
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe('https://signed.url/today.pdf');
   });
 });

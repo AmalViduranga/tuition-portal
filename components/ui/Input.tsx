@@ -35,7 +35,7 @@ export default function Input({
         } bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition-all duration-200 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 min-h-[44px] ${className}`}
         {...props}
       />
-      {error && <p className="text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p>}
+      {error && <p className="text-xs font-medium text-rose-600 dark:text-rose-400" role="alert">{error}</p>}
       {helperText && !error && (
         <p className="text-xs text-slate-500 dark:text-slate-400">{helperText}</p>
       )}

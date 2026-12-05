@@ -12,6 +12,8 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => '',
   redirect: vi.fn(),
+  // Route handlers re-throw Next.js control-flow errors; plain errors are a no-op here.
+  unstable_rethrow: vi.fn(),
 }))
 
 // Mock next/headers

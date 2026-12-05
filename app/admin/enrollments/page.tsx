@@ -202,7 +202,7 @@ export default function AdminEnrollmentsPage() {
   const renderEnrollments = () => (
     <Card>
       <div className="mb-4">
-        <p className="text-sm text-slate-600 mb-3">
+        <p className="text-sm text-slate-600 dark:text-slate-400 mb-3">
           Enrolled students represent their current class memberships. Use Payment Periods for access control.
         </p>
         <EnrollmentForm
@@ -238,10 +238,10 @@ export default function AdminEnrollmentsPage() {
                   <p className="font-medium flex items-center gap-2">
                     {enr.student_name || "Unknown"}
                     {enr.student_id === selectedStudentId && (
-                      <span className="text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-sm font-semibold">Selected</span>
+                      <span className="text-xs bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded-sm font-semibold">Selected</span>
                     )}
                   </p>
-                  <p className="text-xs text-slate-500">{enr.student_id.slice(0, 8)}...</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{enr.student_id.slice(0, 8)}...</p>
                 </div>
               ),
             },
@@ -273,7 +273,7 @@ export default function AdminEnrollmentsPage() {
               key: "amount",
               header: "Amount",
               render: (enr: Enrollment) => (
-                <span className="font-medium text-slate-900">
+                <span className="font-medium text-slate-900 dark:text-slate-100">
                   {enr.amount_paid > 0 ? `Rs. ${enr.amount_paid}` : "-"}
                 </span>
               ),
@@ -316,7 +316,7 @@ export default function AdminEnrollmentsPage() {
           ]}
           data={sortedEnrollments}
           emptyMessage={error ? `Error: ${error}` : "No enrollments yet"}
-          className="border border-slate-200 rounded-lg overflow-hidden"
+          className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden"
         />
       )}
 
@@ -342,7 +342,7 @@ export default function AdminEnrollmentsPage() {
     <Card>
       <div className="mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-slate-600 dark:text-slate-400">
              Log payments, grant manual access, or manage free-card periods. 1.5 months access is default.
           </p>
         </div>
@@ -376,7 +376,7 @@ export default function AdminEnrollmentsPage() {
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
         </div>
       ) : error ? (
-        <div className="text-center py-12 text-red-600">{error}</div>
+        <div className="text-center py-12 text-red-600 dark:text-red-400">{error}</div>
       ) : (
         <Table
           columns={[
@@ -388,10 +388,10 @@ export default function AdminEnrollmentsPage() {
                   <p className="font-medium flex items-center gap-2">
                     {pay.student_name || "Unknown"}
                     {pay.student_id === selectedStudentId && (
-                      <span className="text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-sm font-semibold">Selected</span>
+                      <span className="text-xs bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded-sm font-semibold">Selected</span>
                     )}
                   </p>
-                  <p className="text-xs text-slate-500">{pay.student_phone || pay.student_id.slice(0, 8)}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{pay.student_phone || pay.student_id.slice(0, 8)}</p>
                 </div>
               ),
             },
@@ -403,7 +403,7 @@ export default function AdminEnrollmentsPage() {
             {
               key: "amount",
               header: "Amount",
-              render: (pay: PaymentPeriod) => pay.access_mode === 'paid' ? `Rs. ${pay.amount_paid}` : <span className="text-slate-400">{pay.access_mode}</span>,
+              render: (pay: PaymentPeriod) => pay.access_mode === 'paid' ? `Rs. ${pay.amount_paid}` : <span className="text-slate-500 dark:text-slate-400">{pay.access_mode}</span>,
             },
             {
               key: "period",
@@ -471,7 +471,7 @@ export default function AdminEnrollmentsPage() {
           ]}
           data={sortedPayments}
           emptyMessage="No payment periods yet"
-          className="border border-slate-200 rounded-lg overflow-hidden"
+          className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden"
         />
       )}
     </Card>
@@ -490,7 +490,7 @@ export default function AdminEnrollmentsPage() {
     return (
       <Card>
         <div className="mb-8">
-          <p className="text-sm text-slate-600 mb-3">
+          <p className="text-sm text-slate-600 dark:text-slate-400 mb-3">
             Manually unlock {title.toLowerCase()}s for specific students (overrides restrictions).
           </p>
           <UnlockForm
@@ -505,7 +505,7 @@ export default function AdminEnrollmentsPage() {
         </div>
 
         <div>
-          <h3 className="text-lg font-semibold text-slate-900 mb-4">Active {title} Unlocks</h3>
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-4">Active {title} Unlocks</h3>
           {loading ? (
             <div className="flex items-center justify-center py-6">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -555,7 +555,7 @@ export default function AdminEnrollmentsPage() {
               ]}
               data={filteredUnlocks}
               emptyMessage={`No ${title.toLowerCase()} manually unlocked yet`}
-              className="border border-slate-200 rounded-lg overflow-hidden"
+              className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden"
             />
           )}
         </div>
@@ -565,21 +565,24 @@ export default function AdminEnrollmentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Access Management</h1>
-          <p className="text-sm text-slate-600 mt-1">Manage enrollments, payments, and manual unlocks</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Access Management</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">Manage enrollments, payments, and manual unlocks</p>
         </div>
-        <div className="w-64">
+        <div className="w-full sm:w-64">
            <SearchBar placeholder="Search student, email or class..." value={searchQuery} onChange={(v) => setSearchQuery(v)} />
         </div>
       </div>
 
-      <div className="border-b border-slate-200">
-        <nav className="flex space-x-8 overflow-x-auto">
+      <div className="border-b border-slate-200 dark:border-slate-800">
+        <nav className="flex space-x-8 overflow-x-auto" role="tablist" aria-label="Access management sections">
           {tabs.map((tab) => (
             <button
               key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap transition-colors ${
                 activeTab === tab.id
@@ -664,8 +667,8 @@ function EnrollmentForm({ students, classes, onSubmit, onStudentSelect }: Enroll
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-slate-50 p-4 rounded-lg space-y-4 border border-slate-200">
-      {error && <div className="p-3 bg-red-50 border border-red-200 rounded text-sm text-red-600">{error}</div>}
+    <form onSubmit={handleSubmit} className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg space-y-4 border border-slate-200 dark:border-slate-800">
+      {error && <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 rounded text-sm text-red-600 dark:text-red-400">{error}</div>}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StudentSearchSelect
           students={students}
@@ -805,9 +808,9 @@ function PaymentForm({ students, classes, plans, onSubmit, onStudentSelect }: Pa
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm space-y-6">
+    <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 p-6 rounded-lg border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
       <div className="flex items-center justify-between">
-         <h3 className="text-lg font-semibold text-slate-900">Add New Payment / Period</h3>
+         <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Add New Payment / Period</h3>
          <div className="flex items-center gap-2">
            <input 
              type="checkbox" 
@@ -816,11 +819,11 @@ function PaymentForm({ students, classes, plans, onSubmit, onStudentSelect }: Pa
              onChange={(e) => setFormData({...formData, quick_approve: e.target.checked})}
              className="rounded text-blue-600 focus:ring-blue-500"
             />
-           <label htmlFor="quick_approve" className="text-sm font-medium text-slate-700">Quick Approve (1.5mo from today)</label>
+           <label htmlFor="quick_approve" className="text-sm font-medium text-slate-700 dark:text-slate-300">Quick Approve (1.5mo from today)</label>
          </div>
       </div>
 
-      {error && <div className="p-3 bg-red-50 border border-red-200 rounded text-sm text-red-600">{error}</div>}
+      {error && <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 rounded text-sm text-red-600 dark:text-red-400">{error}</div>}
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <StudentSearchSelect
@@ -835,7 +838,7 @@ function PaymentForm({ students, classes, plans, onSubmit, onStudentSelect }: Pa
         />
         
         <div className="grid grid-cols-1 gap-2">
-          <label className="text-sm font-medium text-slate-700">Target (Select Class OR Plan)</label>
+          <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Target (Select Class OR Plan)</label>
           <div className="flex gap-2">
             <div className="flex-1">
               <Select
@@ -934,7 +937,7 @@ function UnlockForm({ students, items, itemLabel, onSubmit }: UnlockFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-slate-50 p-4 rounded-lg space-y-3">
+    <form onSubmit={handleSubmit} className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg space-y-3">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <StudentSearchSelect
           students={students}
@@ -999,17 +1002,17 @@ function EditEnrollmentFlow({ enrollment, onClose, onSuccess }: { enrollment: En
     return (
       <Modal isOpen={true} onClose={onClose} title="Confirm Enrollment Update" size="md">
         <div className="space-y-4">
-          <p className="text-sm text-slate-600">Please review the changes before applying.</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400">Please review the changes before applying.</p>
           
-          <div className="grid grid-cols-2 gap-4 text-sm border border-slate-200 rounded-lg overflow-hidden">
-            <div className="bg-slate-50 p-3 border-r border-slate-200">
-              <h4 className="font-bold text-slate-900 mb-2">Old Details</h4>
+          <div className="grid grid-cols-2 gap-4 text-sm border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+            <div className="bg-slate-50 dark:bg-slate-800/50 p-3 border-r border-slate-200 dark:border-slate-800">
+              <h4 className="font-bold text-slate-900 dark:text-slate-100 mb-2">Old Details</h4>
               <p>Mode: <span className="font-mono">{enrollment.access_mode}</span></p>
               <p>Start: <span className="font-mono">{enrollment.start_access_date?.split('T')[0]}</span></p>
               <p>End: <span className="font-mono">{enrollment.access_end_date?.split('T')[0] || "None"}</span></p>
               <p>Amount: <span className="font-mono">{enrollment.amount_paid}</span></p>
             </div>
-            <div className="bg-blue-50 p-3">
+            <div className="bg-blue-50 dark:bg-blue-950/40 p-3">
               <h4 className="font-bold text-blue-900 mb-2">New Details</h4>
               <p>Mode: <span className="font-mono">{formData.access_mode}</span></p>
               <p>Start: <span className="font-mono">{formData.start_access_date}</span></p>
@@ -1018,7 +1021,7 @@ function EditEnrollmentFlow({ enrollment, onClose, onSuccess }: { enrollment: En
             </div>
           </div>
           
-          {error && <div className="p-3 bg-red-50 border border-red-200 rounded text-sm text-red-600">{error}</div>}
+          {error && <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 rounded text-sm text-red-600 dark:text-red-400">{error}</div>}
 
           <div className="flex justify-end gap-2 pt-4">
             <Button variant="outline" onClick={() => setStep("edit")} disabled={loading}>Back to Edit</Button>
@@ -1062,7 +1065,7 @@ function EditEnrollmentFlow({ enrollment, onClose, onSuccess }: { enrollment: En
             onChange={(e) => setFormData({ ...formData, access_end_date: e.target.value })}
           />
         </div>
-        <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
+        <div className="flex justify-end gap-2 pt-4 border-t border-slate-100 dark:border-slate-800">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <Button variant="primary" onClick={() => setStep("confirm")}>Review Changes</Button>
         </div>
@@ -1104,7 +1107,7 @@ function RevokeEnrollmentModal({ enrollment, onClose, onSuccess }: { enrollment:
   return (
     <Modal isOpen={true} onClose={onClose} title="Revoke Enrollment" size="md">
       <div className="space-y-4">
-        <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded text-sm">
+        <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 text-amber-800 dark:text-amber-300 rounded text-sm">
           <strong>Warning:</strong> Revoking this enrollment will immediately remove the student&apos;s access to this class&apos;s resources granted by this enrollment. This action is tracked.
         </div>
         
@@ -1121,16 +1124,16 @@ function RevokeEnrollmentModal({ enrollment, onClose, onSuccess }: { enrollment:
             id="revoke_payments" 
             checked={revokePayments}
             onChange={(e) => setRevokePayments(e.target.checked)}
-            className="rounded text-red-600 focus:ring-red-500"
+            className="rounded text-red-600 dark:text-red-400 focus:ring-red-500"
           />
-          <label htmlFor="revoke_payments" className="text-sm text-slate-700 font-medium">
+          <label htmlFor="revoke_payments" className="text-sm text-slate-700 dark:text-slate-300 font-medium">
             Also reject any approved payment periods for this class
           </label>
         </div>
 
-        {error && <div className="p-3 bg-red-50 border border-red-200 rounded text-sm text-red-600">{error}</div>}
+        {error && <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 rounded text-sm text-red-600 dark:text-red-400">{error}</div>}
 
-        <div className="flex justify-end gap-2 pt-4 border-t border-slate-100 mt-4">
+        <div className="flex justify-end gap-2 pt-4 border-t border-slate-100 dark:border-slate-800 mt-4">
           <Button variant="outline" onClick={onClose} disabled={loading}>Cancel</Button>
           <Button variant="danger" onClick={handleRevoke} loading={loading}>Revoke Enrollment</Button>
         </div>

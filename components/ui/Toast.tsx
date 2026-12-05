@@ -108,7 +108,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           return (
             <div
               key={t.id}
-              role="status"
+              role={t.type === "error" ? "alert" : "status"}
               className={`pointer-events-auto relative flex w-full items-start gap-3 rounded-lg border p-4 shadow-sm transition-all duration-300 animate-in fade-in slide-in-from-top-2 ${typeConfig.border} ${typeConfig.bg}`}
             >
               <span className={`mt-0.5 shrink-0 ${typeConfig.iconColor}`}>
@@ -128,7 +128,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => removeToast(t.id)}
                 aria-label="Close notification"
-                className="shrink-0 rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+                className="shrink-0 rounded-lg p-1 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>

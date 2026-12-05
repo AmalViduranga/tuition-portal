@@ -194,7 +194,7 @@ export async function POST(request: NextRequest) {
   } catch (error: unknown) {
     console.error("Enrollment Submission Server Error:", error);
     return NextResponse.json(
-      { error: getErrorMessage(error), details: error },
+      { error: getErrorMessage(error) },
       { status: 500 }
     );
   }

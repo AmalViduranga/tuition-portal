@@ -8,6 +8,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { randomInt } from "node:crypto";
 import { createAuditLog } from "@/lib/audit/audit-log";
 import { saveSiteContent } from "@/lib/admin/site-content";
+import { isNonAdminTarget } from "@/lib/admin/target-guard";
+import { checkMaterialUpload } from "@/lib/materials/upload-policy";
+
+const ACCESS_MODES = ["paid", "free_card", "manual"] as const;
+const PAYMENT_PERIOD_STATUSES = ["pending", "approved", "rejected", "expired"] as const;
 
 export async function createStudent(formData: FormData) {
   await requireAdmin();
@@ -38,6 +43,7 @@ export async function toggleStudentStatus(formData: FormData) {
   const { supabase } = await requireAdmin();
   const studentId = String(formData.get("student_id") ?? "");
   const isActive = formData.get("is_active") === "true";
+  if (!(await isNonAdminTarget(studentId))) return;
   await supabase
     .from("profiles")
     .update({ is_active: !isActive })
@@ -49,6 +55,7 @@ export async function toggleStudentStatus(formData: FormData) {
 export async function deleteStudent(formData: FormData) {
   const { supabase } = await requireAdmin();
   const studentId = String(formData.get("student_id") ?? "");
+  if (!(await isNonAdminTarget(studentId))) return;
 
   // Soft delete: set is_active to false
   await supabase
@@ -64,6 +71,9 @@ export async function updateStudent(formData: FormData) {
   const studentId = String(formData.get("student_id") ?? "");
   const fullName = String(formData.get("full_name") ?? "");
   const email = String(formData.get("email") ?? "").trim();
+
+  if (!(await isNonAdminTarget(studentId))) return;
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
 
   const adminClient = createAdminClient();
 
@@ -266,8 +276,11 @@ export async function addMaterial(formData: FormData) {
   }
 
   const materialType = String(formData.get("material_type") ?? "other");
-  const fileExt = file.name.split(".").pop();
-  const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+  const uploadCheck = checkMaterialUpload(file);
+  if (!uploadCheck.ok) {
+    throw new Error(uploadCheck.error);
+  }
+  const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${uploadCheck.extension}`;
   const filePath = `materials/${fileName}`;
 
   // Upload to Supabase Storage
@@ -275,7 +288,7 @@ export async function addMaterial(formData: FormData) {
     .from("materials")
     .upload(filePath, file, {
       upsert: false,
-      contentType: file.type || "application/pdf",
+      contentType: uploadCheck.contentType,
     });
 
   if (uploadError) {
@@ -330,15 +343,18 @@ export async function updateMaterial(formData: FormData) {
   // Handle new file upload if provided
   const file = formData.get("file") as File | null;
   if (file && file.size > 0) {
-    const fileExt = file.name.split(".").pop();
-    const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+    const uploadCheck = checkMaterialUpload(file);
+    if (!uploadCheck.ok) {
+      throw new Error(uploadCheck.error);
+    }
+    const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${uploadCheck.extension}`;
     const filePath = `materials/${fileName}`;
 
     const { error: uploadError } = await supabase.storage
       .from("materials")
       .upload(filePath, file, {
         upsert: false,
-        contentType: file.type || "application/pdf",
+        contentType: uploadCheck.contentType,
       });
 
     if (uploadError) throw new Error(`File upload failed: ${uploadError.message}`);
@@ -409,7 +425,10 @@ export async function toggleMaterialStatus(formData: FormData) {
 export async function addEnrollment(formData: FormData) {
   const { supabase } = await requireAdmin();
   const startStr = String(formData.get("start_access_date") ?? "");
+  const accessMode = String(formData.get("access_mode") ?? "paid");
   const startDate = new Date(startStr);
+  if (!startStr || Number.isNaN(startDate.getTime())) return;
+  if (!(ACCESS_MODES as readonly string[]).includes(accessMode)) return;
   const endDate = new Date(startDate);
   endDate.setDate(startDate.getDate() + 40);
 
@@ -420,7 +439,7 @@ export async function addEnrollment(formData: FormData) {
     class_id: String(formData.get("class_id") ?? ""),
     start_access_date: startStr,
     access_end_date: endDate.toISOString().split("T")[0],
-    access_mode: String(formData.get("access_mode") ?? "paid"),
+    access_mode: accessMode,
     amount_paid: amountPaid,
   });
   revalidatePath("/admin/enrollments");
@@ -444,6 +463,7 @@ export async function updatePaymentPeriodStatus(formData: FormData) {
   const { supabase } = await requireAdmin();
   const periodId = String(formData.get("period_id") ?? "");
   const status = String(formData.get("status") ?? "pending");
+  if (!(PAYMENT_PERIOD_STATUSES as readonly string[]).includes(status)) return;
   await supabase
     .from("student_class_payment_periods")
     .update({ status })
@@ -498,6 +518,10 @@ export async function resetStudentPassword(formData: FormData) {
   await requireAdmin();
   const studentId = String(formData.get("student_id") ?? "");
 
+  if (!(await isNonAdminTarget(studentId))) {
+    throw new Error("Only student accounts can be reset here.");
+  }
+
   const adminClient = createAdminClient();
 
   // Generate a secure random password (min 10 chars, upper, lower, numbers)
@@ -528,7 +552,8 @@ export async function resetStudentPassword(formData: FormData) {
   });
 
   if (authError) {
-    throw new Error(`Failed to reset password: ${authError.message}`);
+    console.error("Failed to reset password:", authError);
+    throw new Error("Failed to reset password. Please try again.");
   }
 
   const { error: dbError } = await adminClient.from("profiles").update({
@@ -536,7 +561,8 @@ export async function resetStudentPassword(formData: FormData) {
   }).eq("id", studentId);
 
   if (dbError) {
-    throw new Error(`Failed to update password flag: ${dbError.message}`);
+    console.error("Failed to update password flag:", dbError);
+    throw new Error("Password was reset, but the change-password flag could not be set.");
   }
 
   return { ok: true, tempPassword };

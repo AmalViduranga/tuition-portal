@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit/audit-log";
+import { isNonAdminTarget } from "@/lib/admin/target-guard";
 
 export async function POST(request: NextRequest) {
   try {
@@ -16,6 +17,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "Student ID is required" },
         { status: 400 }
+      );
+    }
+
+    if (!(await isNonAdminTarget(studentId))) {
+      return NextResponse.json(
+        { error: "Only student accounts can be changed here." },
+        { status: 403 }
       );
     }
 

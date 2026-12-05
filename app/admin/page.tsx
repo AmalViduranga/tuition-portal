@@ -130,7 +130,7 @@ export default async function AdminHomePage() {
               ))}
             </div>
           ) : (
-            <div className="py-8 text-center text-xs text-slate-400">No students found</div>
+            <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">No students found</div>
           )}
         </Card>
 
@@ -178,7 +178,7 @@ export default async function AdminHomePage() {
               ))}
             </div>
           ) : (
-            <div className="py-8 text-center text-xs text-slate-400">No recordings available</div>
+            <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">No recordings available</div>
           )}
         </Card>
 
@@ -226,7 +226,7 @@ export default async function AdminHomePage() {
               ))}
             </div>
           ) : (
-            <div className="py-8 text-center text-xs text-slate-400">No materials uploaded</div>
+            <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">No materials uploaded</div>
           )}
         </Card>
 

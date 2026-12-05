@@ -82,8 +82,8 @@ export default function AuditLogsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Audit Logs</h1>
-        <p className="text-sm text-slate-600 mt-1">Review system activity and security events ({totalCount} total)</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Audit Logs</h1>
+        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">Review system activity and security events ({totalCount} total)</p>
       </div>
       
       <Card>
@@ -95,8 +95,8 @@ export default function AuditLogsPage() {
              <Input label="Actor Email" value={emailFilter} onChange={(e) => setEmailFilter(e.target.value)} placeholder="Search email" />
           </div>
           <div className="w-32">
-             <label className="block text-sm font-medium text-slate-700 mb-1">Role</label>
-             <select className="w-full px-3 py-2 border rounded-md" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
+             <label htmlFor="audit-role-filter" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Role</label>
+             <select id="audit-role-filter" className="w-full px-3 py-2 border rounded-md" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
                 <option value="">All</option>
                 <option value="admin">Admin</option>
                 <option value="student">Student</option>
@@ -111,7 +111,7 @@ export default function AuditLogsPage() {
         {error && <div className="text-red-500 mb-4">{error}</div>}
         
         <table className="w-full text-sm text-left">
-          <thead className="text-xs text-slate-500 uppercase bg-slate-50">
+          <thead className="text-xs text-slate-500 dark:text-slate-400 uppercase bg-slate-50 dark:bg-slate-800/50">
             <tr>
               <th className="px-4 py-3">Timestamp</th>
               <th className="px-4 py-3">Actor</th>
@@ -127,18 +127,18 @@ export default function AuditLogsPage() {
               <tr><td colSpan={5} className="text-center py-8">No logs found.</td></tr>
             ) : (
               logs.map(log => (
-                <tr key={log.id} className="border-b last:border-0 hover:bg-slate-50">
+                <tr key={log.id} className="border-b last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/50">
                   <td className="px-4 py-3 whitespace-nowrap">{formatDate(log.created_at)}</td>
                   <td className="px-4 py-3">
-                    <div className="font-medium text-slate-900">{log.actor_email || "System"}</div>
-                    <div className="text-xs text-slate-500 capitalize">{log.actor_role}</div>
+                    <div className="font-medium text-slate-900 dark:text-slate-100">{log.actor_email || "System"}</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400 capitalize">{log.actor_role}</div>
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-700">{log.action}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-slate-700 dark:text-slate-300">{log.action}</td>
                   <td className="px-4 py-3">
-                    <div className="text-slate-900">{log.target_type} {log.target_id ? `(${log.target_id})` : ''}</div>
-                    {log.target_label && <div className="text-xs text-slate-500">{log.target_label}</div>}
+                    <div className="text-slate-900 dark:text-slate-100">{log.target_type} {log.target_id ? `(${log.target_id})` : ''}</div>
+                    {log.target_label && <div className="text-xs text-slate-500 dark:text-slate-400">{log.target_label}</div>}
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-500 max-w-xs truncate" title={JSON.stringify(log.metadata)}>
+                  <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 max-w-xs truncate" title={JSON.stringify(log.metadata)}>
                     {log.ip_address && <div>IP: {log.ip_address}</div>}
                     {log.user_agent && <div className="truncate" title={log.user_agent}>UA: {log.user_agent}</div>}
                   </td>
@@ -150,7 +150,7 @@ export default function AuditLogsPage() {
         
         <div className="mt-4 flex justify-between items-center">
            <Button disabled={page === 1} onClick={() => setPage(p => p - 1)} variant="outline">Previous</Button>
-           <span className="text-sm text-slate-500">Page {page} of {totalPages || 1}</span>
+           <span className="text-sm text-slate-500 dark:text-slate-400">Page {page} of {totalPages || 1}</span>
            <Button disabled={page >= totalPages} onClick={() => setPage(p => p + 1)} variant="outline">Next</Button>
         </div>
       </Card>

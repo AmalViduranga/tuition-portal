@@ -143,8 +143,8 @@ export default function AdminClassesClient({ initialClasses }: { initialClasses:
       header: "Class Name",
       render: (cls: Class) => (
         <div>
-          <p className="font-medium text-slate-900">{cls.name}</p>
-          <p className="text-xs text-slate-500">{cls.id.slice(0, 8)}...</p>
+          <p className="font-medium text-slate-900 dark:text-slate-100">{cls.name}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{cls.id.slice(0, 8)}...</p>
         </div>
       ),
     },
@@ -152,7 +152,7 @@ export default function AdminClassesClient({ initialClasses }: { initialClasses:
       key: "description",
       header: "Description",
       render: (cls: Class) => (
-        <p className="text-sm text-slate-600 truncate max-w-xs">{cls.description || "-"}</p>
+        <p className="text-sm text-slate-600 dark:text-slate-400 truncate max-w-xs">{cls.description || "-"}</p>
       ),
     },
     {
@@ -195,8 +195,8 @@ export default function AdminClassesClient({ initialClasses }: { initialClasses:
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Classes</h1>
-          <p className="text-sm text-slate-600 mt-1">Manage class groups and batches</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Classes</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">Manage class groups and batches</p>
         </div>
         <Button onClick={() => setIsModalOpen(true)} size="sm">
           + Create Class
@@ -217,7 +217,7 @@ export default function AdminClassesClient({ initialClasses }: { initialClasses:
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
           </div>
         ) : error && classes.length === 0 ? (
-          <div className="text-center py-12 text-red-600">{error}</div>
+          <div className="text-center py-12 text-red-600 dark:text-red-400">{error}</div>
         ) : (
           <div className="relative">
              {loading && classes.length > 0 && (
@@ -229,7 +229,7 @@ export default function AdminClassesClient({ initialClasses }: { initialClasses:
               columns={columns}
               data={filteredClasses}
               emptyMessage="No classes found"
-              className="border border-slate-200 rounded-lg overflow-hidden"
+              className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden"
             />
           </div>
         )}
@@ -268,7 +268,7 @@ export default function AdminClassesClient({ initialClasses }: { initialClasses:
       >
         <form id="create-class-form" onSubmit={handleSubmit} className="space-y-6">
           {formError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
+            <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 rounded-lg text-sm text-red-600 dark:text-red-400">
               {formError}
             </div>
           )}
@@ -325,7 +325,7 @@ export default function AdminClassesClient({ initialClasses }: { initialClasses:
       >
         <form id="edit-class-form" onSubmit={handleUpdate} className="space-y-6">
           {formError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
+            <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 rounded-lg text-sm text-red-600 dark:text-red-400">
               {formError}
             </div>
           )}

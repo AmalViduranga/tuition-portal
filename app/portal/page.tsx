@@ -12,27 +12,12 @@ export default async function PortalHomePage() {
 
   const adminDb = createAdminClient();
 
-  const [{ data: enrollments }, { data: recentRecordings }] = await Promise.all([
-    supabase
-      .from("student_class_enrollments")
-      .select("class_id, start_access_date, class_groups(id, name, is_active)")
-      .eq("student_id", user.id)
-      .is("revoked_at", null)
-      .order("created_at", { ascending: false }),
-    adminDb
-      .from("recordings")
-      .select(`
-        id,
-        title,
-        youtube_video_id,
-        release_at,
-        class_groups (id, name, is_active)
-      `)
-      .eq("published", true)
-      .lte("release_at", new Date().toISOString().split("T")[0])
-      .order("release_at", { ascending: false })
-      .limit(6),
-  ]);
+  const { data: enrollments } = await supabase
+    .from("student_class_enrollments")
+    .select("class_id, start_access_date, class_groups(id, name, is_active)")
+    .eq("student_id", user.id)
+    .is("revoked_at", null)
+    .order("created_at", { ascending: false });
 
   const activeEnrollments = (enrollments || []).filter((e: { class_groups: { is_active?: boolean } | { is_active?: boolean }[] }) => {
     const group = Array.isArray(e.class_groups) ? e.class_groups[0] : e.class_groups;
@@ -42,11 +27,34 @@ export default async function PortalHomePage() {
 
   // Filter recordings to only those the student has access to in active classes
   const accessibleClassIds = new Set(
-    activeEnrollments.map((e: { class_groups: { id: string } | { id: string }[] }) => {
-      const group = Array.isArray(e.class_groups) ? e.class_groups[0] : e.class_groups;
-      return group?.id;
-    })
+    activeEnrollments
+      .map((e: { class_groups: { id: string } | { id: string }[] }) => {
+        const group = Array.isArray(e.class_groups) ? e.class_groups[0] : e.class_groups;
+        return group?.id;
+      })
+      .filter((id): id is string => Boolean(id)),
   );
+
+  // Recent recordings are looked up only within the student's own classes. (Previously the
+  // six newest recordings site-wide were fetched and then filtered, which often left this
+  // list empty for students whose class had not posted one of those six.)
+  const { data: recentRecordings } =
+    accessibleClassIds.size > 0
+      ? await adminDb
+          .from("recordings")
+          .select(`
+            id,
+            title,
+            youtube_video_id,
+            release_at,
+            class_groups (id, name, is_active)
+          `)
+          .eq("published", true)
+          .lte("release_at", new Date().toISOString().split("T")[0])
+          .in("class_id", Array.from(accessibleClassIds))
+          .order("release_at", { ascending: false })
+          .limit(30)
+      : { data: [] };
 
   // Also verify against the strict access rules via student grants
   const { getStudentAccessContext } = await import("@/lib/recordings/access-logic");
@@ -139,7 +147,7 @@ export default async function PortalHomePage() {
 
         {uniqueActiveEnrollments.length === 0 ? (
           <div className="text-center py-10">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
               <Layers className="w-6 h-6" />
             </div>
             <p className="text-sm font-semibold text-slate-900 dark:text-white">You are not enrolled in any active classes yet.</p>
@@ -197,7 +205,7 @@ export default async function PortalHomePage() {
 
         {accessibleRecordings.length === 0 ? (
           <div className="text-center py-10">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
               <Video className="w-6 h-6" />
             </div>
             <p className="text-sm font-semibold text-slate-900 dark:text-white">No recordings available yet.</p>
@@ -238,7 +246,7 @@ export default async function PortalHomePage() {
                         );
                       })()}
                       <div className="absolute inset-0 flex items-center justify-center bg-slate-900/30 opacity-0 transition-opacity group-hover:opacity-100">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-slate-900">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-slate-900 dark:text-slate-100">
                           <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
                         </div>
                       </div>

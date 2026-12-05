@@ -23,7 +23,7 @@ export default async function PortalLayout({
     return (
       <div className="flex min-h-screen items-center justify-center p-4 text-center bg-slate-50 dark:bg-[#090D16]">
         <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-sm max-w-md w-full">
-          <h1 className="text-2xl font-bold text-rose-600">Account Inactive</h1>
+          <h1 className="text-2xl font-bold text-rose-600 dark:text-rose-400">Account Inactive</h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
             Your account has been deactivated. Please contact class management to reactivate your access.
           </p>
