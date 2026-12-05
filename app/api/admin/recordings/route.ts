@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { extractYouTubeVideoId } from "@/lib/recordings/youtube";
 import { grantNewReleaseAccess } from "@/lib/admin/grant-manager";
 import { getErrorMessage } from "@/lib/utils/error";
 import { createAuditLog } from "@/lib/audit/audit-log";
@@ -56,7 +57,9 @@ export async function POST(request: NextRequest) {
     const classId = String(formData.get("class_id") ?? "");
     const title = String(formData.get("title") ?? "");
     const description = String(formData.get("description") ?? "");
-    const youtubeVideoId = String(formData.get("youtube_video_id") ?? "");
+    const rawYoutubeVideoId = String(formData.get("youtube_video_id") ?? "").trim();
+    // Store the clean 11-character id when the input is a recognisable YouTube URL/id.
+    const youtubeVideoId = extractYouTubeVideoId(rawYoutubeVideoId) ?? rawYoutubeVideoId;
     const releaseAt = String(formData.get("release_at") ?? "");
     const published = formData.get("published") === "on";
 
@@ -115,7 +118,9 @@ export async function PUT(request: NextRequest) {
     const classId = String(formData.get("class_id") ?? "");
     const title = String(formData.get("title") ?? "");
     const description = String(formData.get("description") ?? "");
-    const youtubeVideoId = String(formData.get("youtube_video_id") ?? "");
+    const rawYoutubeVideoId = String(formData.get("youtube_video_id") ?? "").trim();
+    // Store the clean 11-character id when the input is a recognisable YouTube URL/id.
+    const youtubeVideoId = extractYouTubeVideoId(rawYoutubeVideoId) ?? rawYoutubeVideoId;
     const releaseAt = String(formData.get("release_at") ?? "");
     const published = formData.get("published") === "on";
 

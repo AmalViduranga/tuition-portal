@@ -1,3 +1,8 @@
+-- LEGACY / REFERENCE ONLY — DO NOT RUN.
+-- This file describes an older schema (classes, payment_reviews, is_published, ...).
+-- The live database is defined by supabase/migrations/*.sql applied in filename order.
+-- Running this file would create conflicting tables and policies.
+
 -- ============================================
 -- Tuition Portal RLS Policies (Supabase)
 -- ============================================

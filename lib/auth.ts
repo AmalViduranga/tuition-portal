@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
-import crypto from "crypto";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { userAgentFingerprintHash } from "@/lib/security/ua-fingerprint";
+import { evaluateSessionLock, SESSION_LOCK_COOKIE, sessionEndedPath } from "@/lib/security/session-lock";
 
 export type AppRole = "admin" | "student";
 
@@ -55,24 +57,31 @@ export async function requireUser() {
     }
 
     // --- SINGLE DEVICE LOCK CHECK ---
+    // Pages cannot change cookies while rendering, so a stale session is handed to the
+    // /auth/session-ended route handler, which re-checks it and signs out only this session.
     const cookieStore = await cookies();
-    const lockId = cookieStore.get("student_session_lock")?.value;
+    const lockId = cookieStore.get(SESSION_LOCK_COOKIE)?.value;
+    const headersList = await headers();
+    const userAgent = headersList.get("user-agent");
+    const lock = evaluateSessionLock(profile, lockId, userAgent);
 
-    if (profile.current_session_lock && profile.current_session_lock !== lockId) {
-      // Current session was invalidated by another login
-      await supabase.auth.signOut();
-      redirect("/login?error=Your%20account%20was%20logged%20in%20from%20another%20device");
+    if (lock.stale) {
+      redirect(sessionEndedPath(lock.reason));
     }
 
     if (profile.current_session_user_agent_hash) {
-      const headersList = await headers();
-      const userAgent = headersList.get("user-agent") || "unknown";
-      const uaHash = crypto.createHash("sha256").update(userAgent).digest("hex");
-      
-      if (profile.current_session_user_agent_hash !== uaHash) {
-        // User-Agent changed unexpectedly, invalidate session
-        await supabase.auth.signOut();
-        redirect("/login?error=Session%20invalidated.%20Please%20log%20in%20again.");
+      if (lock.uaMatch === "legacy-match") {
+        // Session created before the browser+OS fingerprint existed. Upgrade it in place
+        // so a later browser update doesn't log the student out. Best effort only.
+        try {
+          await createAdminClient()
+            .from("profiles")
+            .update({ current_session_user_agent_hash: userAgentFingerprintHash(userAgent) })
+            .eq("id", user.id)
+            .eq("current_session_user_agent_hash", profile.current_session_user_agent_hash);
+        } catch (error) {
+          console.error("Failed to upgrade session fingerprint:", error);
+        }
       }
     }
     // --------------------------------

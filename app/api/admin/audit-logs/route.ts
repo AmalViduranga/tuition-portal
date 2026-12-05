@@ -8,8 +8,10 @@ export async function GET(request: NextRequest) {
     if (!adminAuth.ok) return NextResponse.json({ error: adminAuth.error }, { status: adminAuth.status });
     
     const url = new URL(request.url);
-    const page = parseInt(url.searchParams.get("page") || "1");
-    const limit = parseInt(url.searchParams.get("limit") || "50");
+    const rawPage = parseInt(url.searchParams.get("page") || "1", 10);
+    const rawLimit = parseInt(url.searchParams.get("limit") || "50", 10);
+    const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+    const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(rawLimit, 1), 100) : 50;
     const action = url.searchParams.get("action");
     const targetType = url.searchParams.get("target_type");
     const actorEmail = url.searchParams.get("actor_email");
@@ -27,7 +29,11 @@ export async function GET(request: NextRequest) {
       
     if (action) query = query.eq("action", action);
     if (targetType) query = query.eq("target_type", targetType);
-    if (actorEmail) query = query.ilike("actor_email", `%${actorEmail}%`);
+    if (actorEmail) {
+      // Treat the search text literally: escape LIKE wildcards before wrapping in %…%.
+      const safeEmail = actorEmail.slice(0, 320).replace(/[\\%_]/g, (m) => "\\" + m);
+      query = query.ilike("actor_email", `%${safeEmail}%`);
+    }
     if (actorRole) query = query.eq("actor_role", actorRole);
 
     const { data, count, error } = await query;

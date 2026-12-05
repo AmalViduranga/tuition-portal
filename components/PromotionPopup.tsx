@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { usePathname, useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import Image from "next/image";
+import { useFocusTrap } from "@/components/ui/useFocusTrap";
 
 interface Promotion {
   id: string;
@@ -57,17 +58,8 @@ export default function PromotionPopup() {
     }
   };
 
-  useEffect(() => {
-    if (!isOpen || !promotion) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-        localStorage.setItem("dismissedPromotionId", promotion.id);
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, promotion]);
+  // Focus stays inside the announcement while it is open; Escape dismisses it.
+  const dialogRef = useFocusTrap<HTMLDivElement>(isOpen && !!promotion, { onEscape: handleClose });
 
   if (!isOpen || !promotion) return null;
 
@@ -90,7 +82,7 @@ export default function PromotionPopup() {
       aria-label={promotion.title || "Announcement"}
       onClick={handleBackdropClick}
     >
-      <div className="relative flex w-full max-w-[600px] flex-col overflow-hidden rounded-lg border border-border bg-card">
+      <div ref={dialogRef} tabIndex={-1} className="relative flex w-full max-w-[600px] flex-col overflow-hidden rounded-lg border border-border bg-card outline-none">
         <button
           type="button"
           onClick={handleClose}
@@ -101,8 +93,17 @@ export default function PromotionPopup() {
         </button>
 
         <div
-          className="relative max-h-[80vh] w-full cursor-pointer overflow-y-auto"
+          role="link"
+          tabIndex={0}
+          aria-label={promotion.title ? `Open: ${promotion.title}` : "Open announcement"}
+          className="relative max-h-[80vh] w-full cursor-pointer overflow-y-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
           onClick={handleImageClick}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              handleImageClick();
+            }
+          }}
         >
           <Image
             src={promotion.image_url}

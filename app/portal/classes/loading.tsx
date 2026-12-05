@@ -18,11 +18,11 @@ export default function ClassesLoading() {
                 <Skeleton className="h-4 w-2/3 mb-6" />
                 
                 <div className="flex flex-col gap-3">
-                   <div className="flex justify-between items-center bg-slate-50 p-2 rounded">
+                   <div className="flex justify-between items-center bg-slate-50 dark:bg-slate-800/50 p-2 rounded">
                       <Skeleton className="h-4 w-24" />
                       <Skeleton className="h-4 w-16" />
                    </div>
-                   <div className="flex justify-between items-center bg-slate-50 p-2 rounded">
+                   <div className="flex justify-between items-center bg-slate-50 dark:bg-slate-800/50 p-2 rounded">
                       <Skeleton className="h-4 w-32" />
                       <Skeleton className="h-4 w-20" />
                    </div>

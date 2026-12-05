@@ -371,8 +371,8 @@ export default function AdminRecordingsClient({ initialRecordings, initialClasse
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Recordings</h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Recordings</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
             Manage class videos and YouTube content
           </p>
         </div>
@@ -424,16 +424,16 @@ export default function AdminRecordingsClient({ initialRecordings, initialClasse
           </div>
         ) : error ? (
           <Card>
-            <div className="py-12 text-center text-red-600">{error}</div>
+            <div className="py-12 text-center text-red-600 dark:text-red-400">{error}</div>
           </Card>
         ) : filteredRecordings.length === 0 ? (
           <Card>
             <div className="py-16 text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-lg bg-slate-100 text-3xl">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-3xl">
                 🎥
               </div>
-              <h2 className="text-lg font-semibold text-slate-900">No recordings</h2>
-              <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">No recordings</h2>
+              <p className="mx-auto mt-2 max-w-md text-sm text-slate-600 dark:text-slate-400">
                 {filters.search || filters.classFilter || filters.publishedFilter !== "all"
                   ? "Nothing matches your filters. Try adjusting search or class."
                   : "Add a recording to attach a YouTube lesson to a class."}
@@ -443,33 +443,33 @@ export default function AdminRecordingsClient({ initialRecordings, initialClasse
         ) : (
           recordingSections.map(([className, recs]) => (
             <section key={className} className="space-y-4">
-              <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
-                <h2 className="text-base font-semibold text-slate-900">{className}</h2>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+              <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{className}</h2>
+                <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-400">
                   {recs.length}
                 </span>
               </div>
-              <div className="overflow-hidden rounded-lg border border-slate-200/80 bg-white shadow-sm overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-200 text-sm">
-                  <thead className="bg-slate-50/80">
+              <div className="overflow-hidden rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-x-auto">
+                <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                  <thead className="bg-slate-50/80 dark:bg-slate-800/40">
                     <tr>
-                      <th className="px-4 py-3 text-left font-semibold text-slate-700">Video Content</th>
-                      <th className="px-4 py-3 text-left font-semibold text-slate-700">Release Date</th>
-                      <th className="px-4 py-3 text-center font-semibold text-slate-700">Status</th>
-                      <th className="px-4 py-3 text-center font-semibold text-slate-700">Views</th>
-                      <th className="px-4 py-3 text-right font-semibold text-slate-700 w-px">Actions</th>
+                      <th className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Video Content</th>
+                      <th className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Release Date</th>
+                      <th className="px-4 py-3 text-center font-semibold text-slate-700 dark:text-slate-300">Status</th>
+                      <th className="px-4 py-3 text-center font-semibold text-slate-700 dark:text-slate-300">Views</th>
+                      <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300 w-px">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200 bg-white">
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
                     {recs.map((rec) => (
-                      <tr key={rec.id} className="hover:bg-slate-50/50 transition-colors">
+                      <tr key={rec.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
                             <a
                               href={`https://www.youtube.com/watch?v=${rec.youtube_video_id}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="relative h-12 w-20 flex-shrink-0 overflow-hidden rounded bg-slate-100 shadow-sm transition-transform"
+                              className="relative h-12 w-20 flex-shrink-0 overflow-hidden rounded bg-slate-100 dark:bg-slate-800 shadow-sm transition-transform"
                             >
                               <RecordingThumbnail
                                 thumbnailUrl={rec.thumbnail_url}
@@ -478,12 +478,12 @@ export default function AdminRecordingsClient({ initialRecordings, initialClasse
                               />
                             </a>
                             <div className="min-w-0">
-                              <p className="font-medium text-slate-900 line-clamp-1">{rec.title}</p>
-                              <p className="text-xs text-slate-500 font-mono mt-0.5">{rec.youtube_video_id}</p>
+                              <p className="font-medium text-slate-900 dark:text-slate-100 line-clamp-1">{rec.title}</p>
+                              <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">{rec.youtube_video_id}</p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-slate-600">
+                        <td className="px-4 py-3 whitespace-nowrap text-slate-600 dark:text-slate-400">
                           <DateFormat date={rec.release_at} format="short" />
                         </td>
                         <td className="px-4 py-3 text-center whitespace-nowrap">
@@ -491,7 +491,7 @@ export default function AdminRecordingsClient({ initialRecordings, initialClasse
                             {rec.published ? "Published" : "Draft"}
                           </Badge>
                         </td>
-                        <td className="px-4 py-3 text-center text-slate-500 whitespace-nowrap">
+                        <td className="px-4 py-3 text-center text-slate-500 dark:text-slate-400 whitespace-nowrap">
                           {rec.views_count ?? 0}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
@@ -502,6 +502,7 @@ export default function AdminRecordingsClient({ initialRecordings, initialClasse
                               type="button"
                               onClick={() => handleEdit(rec)}
                               title="Edit"
+                              aria-label={`Edit ${rec.title}`}
                               className="h-8 w-8 p-0"
                             >
                               ✏️
@@ -513,6 +514,7 @@ export default function AdminRecordingsClient({ initialRecordings, initialClasse
                               onClick={() => handleToggleStatus(rec)}
                               loading={updatingId === rec.id}
                               title={rec.published ? "Unpublish" : "Publish"}
+                              aria-label={`${rec.published ? "Unpublish" : "Publish"} ${rec.title}`}
                               className="h-8 w-8 p-0"
                             >
                               {rec.published ? "🔒" : "👁️"}
@@ -524,7 +526,8 @@ export default function AdminRecordingsClient({ initialRecordings, initialClasse
                               onClick={() => handleDelete(rec)}
                               loading={deletingId === rec.id}
                               title="Delete"
-                              className="h-8 w-8 p-0 text-red-600 hover:bg-red-50"
+                              aria-label={`Delete ${rec.title}`}
+                              className="h-8 w-8 p-0 text-red-600 dark:text-red-400 hover:bg-red-50"
                             >
                               🗑️
                             </Button>
@@ -560,7 +563,7 @@ export default function AdminRecordingsClient({ initialRecordings, initialClasse
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {formError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
+            <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 rounded-lg text-sm text-red-600 dark:text-red-400">
               {formError}
             </div>
           )}
@@ -614,9 +617,9 @@ export default function AdminRecordingsClient({ initialRecordings, initialClasse
                   name="published"
                   checked={formData.published}
                   onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
-                  className="rounded border-slate-300 text-blue-600"
+                  className="rounded border-slate-300 dark:border-slate-700 text-blue-600"
                 />
-                <span className="text-sm text-slate-700">Published (visible to students)</span>
+                <span className="text-sm text-slate-700 dark:text-slate-300">Published (visible to students)</span>
               </label>
             </div>
           </div>
@@ -649,7 +652,7 @@ export default function AdminRecordingsClient({ initialRecordings, initialClasse
       >
         <form onSubmit={handleUpdate} className="space-y-4">
           {formError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
+            <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 rounded-lg text-sm text-red-600 dark:text-red-400">
               {formError}
             </div>
           )}
@@ -700,9 +703,9 @@ export default function AdminRecordingsClient({ initialRecordings, initialClasse
                   name="published"
                   checked={formData.published}
                   onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
-                  className="rounded border-slate-300 text-blue-600"
+                  className="rounded border-slate-300 dark:border-slate-700 text-blue-600"
                 />
-                <span className="text-sm text-slate-700">Published</span>
+                <span className="text-sm text-slate-700 dark:text-slate-300">Published</span>
               </label>
             </div>
           </div>
@@ -739,14 +742,14 @@ export default function AdminRecordingsClient({ initialRecordings, initialClasse
         size="lg"
       >
         <form onSubmit={handleBulkSubmit} className="space-y-4">
-          <div className="rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2.5 text-xs text-slate-600 leading-relaxed">
-            <p className="font-medium text-slate-700">How it works</p>
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 px-3 py-2.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="font-medium text-slate-700 dark:text-slate-300">How it works</p>
             <p className="mt-1">
               Paste multiple YouTube links (comma-separated or one per line). We will extract the Video IDs and create a recording for each, automatically incrementing the release date by 1 day for each subsequent video.
             </p>
           </div>
           {formError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
+            <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 rounded-lg text-sm text-red-600 dark:text-red-400">
               {formError}
             </div>
           )}
@@ -770,8 +773,8 @@ export default function AdminRecordingsClient({ initialRecordings, initialClasse
             rows={5}
             required
           />
-          <div className="text-xs text-slate-500">
-            Detected Videos: <span className="font-medium text-slate-800">{extractVideoIds(bulkFormData.urls).length}</span>
+          <div className="text-xs text-slate-500 dark:text-slate-400">
+            Detected Videos: <span className="font-medium text-slate-800 dark:text-slate-200">{extractVideoIds(bulkFormData.urls).length}</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -790,9 +793,9 @@ export default function AdminRecordingsClient({ initialRecordings, initialClasse
                   name="default_published"
                   checked={bulkFormData.default_published}
                   onChange={(e) => setBulkFormData({ ...bulkFormData, default_published: e.target.checked })}
-                  className="rounded border-slate-300 text-blue-600"
+                  className="rounded border-slate-300 dark:border-slate-700 text-blue-600"
                 />
-                <span className="text-sm text-slate-700">Publish all automatically</span>
+                <span className="text-sm text-slate-700 dark:text-slate-300">Publish all automatically</span>
               </label>
             </div>
           </div>

@@ -26,7 +26,7 @@ export default function CurrentLessons({ initial }: { initial: PublicContentResu
           <p className={styles.lessonEmpty}>Loading current lessons…</p>
         ) : !hasLoadedReady ? (
           <p className={styles.notice} role="status">
-            {refreshError || content.message || "Current lessons are temporarily unavailable."}
+            {content.message || refreshError || "Current lessons are temporarily unavailable."}
           </p>
         ) : null}
 

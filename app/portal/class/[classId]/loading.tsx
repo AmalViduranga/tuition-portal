@@ -24,7 +24,7 @@ export default function ClassDetailsLoading() {
          </div>
       </Card>
 
-      <div className="border-b border-slate-200">
+      <div className="border-b border-slate-200 dark:border-slate-800">
          <div className="flex space-x-8">
             <Skeleton className="h-10 w-24" />
             <Skeleton className="h-10 w-24" />
@@ -33,7 +33,7 @@ export default function ClassDetailsLoading() {
 
       <div className="grid gap-4 mt-6">
          {[1, 2, 3].map((i) => (
-             <Card key={i} className="flex justify-between items-center bg-slate-50">
+             <Card key={i} className="flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
                  <div className="flex items-start gap-4">
                      <Skeleton className="h-10 w-16 rounded mb-2" />
                      <div>

@@ -21,6 +21,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "No video IDs were provided or extracted" }, { status: 400 });
     }
 
+    if (recordings.length > 100) {
+      return NextResponse.json({ error: "Please add at most 100 recordings at a time" }, { status: 400 });
+    }
+
     // Map through recording IDs and fetch metadata
     const recordsToInsert = await Promise.all(
       recordings.map(async (rec: { title?: string; thumbnail_url?: string; youtube_video_id?: string; release_at?: string }) => {

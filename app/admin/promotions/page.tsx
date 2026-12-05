@@ -198,12 +198,12 @@ export default function AdminPromotionsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Promotions</h1>
-        <p className="text-sm text-slate-600 mt-1">Manage promotional popups shown to students</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Promotions</h1>
+        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">Manage promotional popups shown to students</p>
       </div>
 
       {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
+        <div className="p-4 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 rounded-lg text-sm text-red-600 dark:text-red-400">
           {error}
         </div>
       )}
@@ -215,7 +215,7 @@ export default function AdminPromotionsPage() {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Image *</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Image *</label>
                 <input
                   type="file"
                   accept="image/*"
@@ -250,9 +250,9 @@ export default function AdminPromotionsPage() {
                   id="isActive"
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
-                  className="rounded border-slate-300 text-blue-600 focus:ring-blue-600"
+                  className="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-600"
                 />
-                <label htmlFor="isActive" className="text-sm font-medium text-slate-700">
+                <label htmlFor="isActive" className="text-sm font-medium text-slate-700 dark:text-slate-300">
                   Set as Active Immediately
                 </label>
               </div>
@@ -269,8 +269,8 @@ export default function AdminPromotionsPage() {
               
               {previewUrl ? (
                 <div className="mt-4">
-                  <p className="text-sm font-medium text-slate-700 mb-2">Preview:</p>
-                  <div className="relative h-40 w-full rounded-md overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center">
+                  <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Preview:</p>
+                  <div className="relative h-40 w-full rounded-md overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 flex items-center justify-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={previewUrl}
@@ -298,12 +298,12 @@ export default function AdminPromotionsPage() {
       <Card>
         <h2 className="text-lg font-semibold mb-4">Existing Promotions</h2>
         {promotions.length === 0 ? (
-          <p className="text-sm text-slate-500 text-center py-6">No promotions found.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400 text-center py-6">No promotions found.</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {promotions.map((promo) => (
-              <div key={promo.id} className="border border-slate-200 rounded-lg overflow-hidden flex flex-col bg-white">
-                <div className="relative h-48 w-full bg-slate-100 flex items-center justify-center overflow-hidden">
+              <div key={promo.id} className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden flex flex-col bg-white dark:bg-slate-900">
+                <div className="relative h-48 w-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden">
                   <Image
                     src={promo.image_url}
                     alt={promo.title || "Promotion"}
@@ -313,32 +313,36 @@ export default function AdminPromotionsPage() {
                   />
                   <div className="absolute top-2 right-2 flex gap-1">
                     <button
+                      type="button"
                       onClick={() => toggleStatus(promo.id, promo.is_active, promo.title)}
-                      className={`p-1.5 rounded-full ${promo.is_active ? 'bg-green-500 text-white' : 'bg-slate-500 text-white'} hover:opacity-80 transition-opacity`}
+                      className={`p-1.5 rounded-full ${promo.is_active ? 'bg-green-700 text-white' : 'bg-slate-600 text-white'} hover:opacity-80 transition-opacity`}
                       title={promo.is_active ? "Deactivate" : "Activate"}
+                      aria-label={promo.is_active ? "Deactivate" : "Activate"}
                     >
                       {promo.is_active ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
                     </button>
                     <button
+                      type="button"
                       onClick={() => deletePromotion(promo.id, promo.image_url, promo.title)}
-                      className="p-1.5 rounded-full bg-red-500 text-white hover:opacity-80 transition-opacity"
+                      className="p-1.5 rounded-full bg-red-600 text-white hover:opacity-80 transition-opacity"
                       title="Delete"
+                      aria-label="Delete"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                   {promo.is_active && (
-                    <div className="absolute top-2 left-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">
+                    <div className="absolute top-2 left-2 bg-green-700 text-white text-xs font-bold px-2 py-1 rounded">
                       ACTIVE
                     </div>
                   )}
                 </div>
                 <div className="p-4 flex-1 flex flex-col">
-                  <h3 className="font-semibold text-slate-900 truncate">{promo.title || "Untitled"}</h3>
+                  <h3 className="font-semibold text-slate-900 dark:text-slate-100 truncate">{promo.title || "Untitled"}</h3>
                   {promo.description && (
-                    <p className="text-sm text-slate-600 line-clamp-2 mt-1">{promo.description}</p>
+                    <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 mt-1">{promo.description}</p>
                   )}
-                  <p className="text-xs text-slate-400 mt-auto pt-2">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-auto pt-2">
                     {new Date(promo.created_at).toLocaleDateString()}
                   </p>
                 </div>

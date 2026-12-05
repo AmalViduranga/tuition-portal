@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { getStudentAccessContext, isRecordingAccessible } from "@/lib/recordings/access-logic";
 
@@ -91,6 +92,7 @@ export async function POST(
 
     return NextResponse.json({ success: true, views_incremented: true });
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error logging view:", error);
     return NextResponse.json(
       { error: "Could not record view right now." },

@@ -159,7 +159,7 @@ export default function StudentMaterialsClient({
 
       {error ? (
         <Card>
-          <div className="p-6 text-center text-red-600 dark:text-red-400">
+          <div role="alert" className="p-6 text-center text-red-600 dark:text-red-400">
             <p>{error}</p>
           </div>
         </Card>
@@ -167,6 +167,7 @@ export default function StudentMaterialsClient({
         <div className="flex justify-center py-16">
           <div
             className="h-9 w-9 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"
+            role="status"
             aria-label="Loading"
           />
         </div>

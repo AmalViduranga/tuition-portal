@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
 import { Badge, DateFormat } from "@/components/ui";
 import YouTubeEmbed from "@/components/videos/YouTubeEmbed";
+import { useFocusTrap } from "@/components/ui/useFocusTrap";
 
 export type RecordingWatchModalData = {
   id: string;
@@ -20,13 +20,8 @@ interface RecordingWatchModalProps {
 }
 
 export default function RecordingWatchModal({ recording, onClose }: RecordingWatchModalProps) {
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  // Escape closes, focus stays inside the player while open and returns afterwards, page scroll locks.
+  const dialogRef = useFocusTrap<HTMLDivElement>(true, { onEscape: onClose });
 
   return (
     <div
@@ -38,7 +33,7 @@ export default function RecordingWatchModal({ recording, onClose }: RecordingWat
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="max-h-[95vh] w-full max-w-5xl overflow-y-auto rounded-lg border border-border bg-card">
+      <div ref={dialogRef} tabIndex={-1} className="max-h-[95vh] w-full max-w-5xl overflow-y-auto rounded-lg border border-border bg-card outline-none">
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border bg-card px-5 py-4 sm:px-6">
           <div className="min-w-0">
             <p className="text-xs font-medium uppercase tracking-wide text-link">

@@ -77,8 +77,8 @@ export default function AdminSiteContentPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Site Content</h1>
-        <p className="text-sm text-slate-600 mt-1">Manage public website content and teacher information</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Site Content</h1>
+        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">Manage public website content and teacher information</p>
       </div>
 
       <form onSubmit={handleSubmit}>
@@ -95,7 +95,7 @@ export default function AdminSiteContentPage() {
               </div>
             </div>
 
-            <div className="border-t border-slate-200 pt-6">
+            <div className="border-t border-slate-200 dark:border-slate-800 pt-6">
               <h2 className="text-lg font-semibold mb-4">Teacher Information</h2>
               <div className="space-y-4">
                 <Input
@@ -127,7 +127,7 @@ export default function AdminSiteContentPage() {
               </div>
             </div>
 
-            <div className="border-t border-slate-200 pt-6">
+            <div className="border-t border-slate-200 dark:border-slate-800 pt-6">
               <h2 className="text-lg font-semibold mb-4">Subject Information</h2>
               <div className="space-y-4">
                 <Input

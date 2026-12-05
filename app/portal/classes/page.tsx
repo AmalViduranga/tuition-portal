@@ -47,7 +47,7 @@ export default async function StudentClassesPage() {
 
       {activeEnrollments.length === 0 ? (
         <Card className="text-center py-16 bg-slate-50/50 dark:bg-slate-900/50 border-dashed">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
             <BookOpen className="w-7 h-7" />
           </div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white">No Classes Yet</h2>

@@ -49,11 +49,11 @@ export default function YouTubeEmbed({
 
   if (!cleanVideoId) {
     return (
-      <div className={`flex items-center justify-center bg-slate-100 rounded-lg ${className}`} style={{ minHeight: "200px" }}>
+      <div className={`flex items-center justify-center bg-slate-100 dark:bg-slate-800 rounded-lg ${className}`} style={{ minHeight: "200px" }}>
         <div className="text-center p-4">
           <div className="text-4xl mb-2">⚠️</div>
-          <p className="text-sm text-slate-600">Invalid YouTube video ID</p>
-          <p className="text-xs text-slate-500 mt-1">{videoId}</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400">Invalid YouTube video ID</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{videoId}</p>
         </div>
       </div>
     );
@@ -67,10 +67,10 @@ export default function YouTubeEmbed({
 
   if (hasError) {
     return (
-      <div className={`flex items-center justify-center bg-slate-100 rounded-lg ${className}`} style={{ minHeight: "200px" }}>
+      <div className={`flex items-center justify-center bg-slate-100 dark:bg-slate-800 rounded-lg ${className}`} style={{ minHeight: "200px" }}>
         <div className="text-center p-4">
           <div className="text-4xl mb-2">🎬</div>
-          <p className="text-sm font-medium text-slate-700">{title}</p>
+          <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{title}</p>
           <a
             href={`https://www.youtube.com/watch?v=${cleanVideoId}`}
             target="_blank"

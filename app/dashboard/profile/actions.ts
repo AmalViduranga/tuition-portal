@@ -13,13 +13,22 @@ export async function updateProfile(formData: FormData) {
     return { error: "Full name is required" };
   }
 
+  if (full_name.length > 120) {
+    return { error: "Full name must be 120 characters or fewer" };
+  }
+
+  if (phone.length > 30 || (phone && !/^[0-9+()\-\s]+$/.test(phone))) {
+    return { error: "Please enter a valid phone number" };
+  }
+
   const { error } = await supabase
     .from("profiles")
     .update({ full_name, phone })
     .eq("id", user.id);
 
   if (error) {
-    return { error: error.message };
+    console.error("Profile update failed:", error);
+    return { error: "Could not update your profile. Please try again." };
   }
 
   revalidatePath("/dashboard/profile");

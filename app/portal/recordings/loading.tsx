@@ -12,7 +12,7 @@ export default function RecordingsLoading() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-         <div className="lg:col-span-1 border-r border-slate-200 pr-4">
+         <div className="lg:col-span-1 border-r border-slate-200 dark:border-slate-800 pr-4">
             <Skeleton className="h-6 w-32 mb-4" />
             <div className="space-y-2">
                {[1, 2, 3].map((i) => (

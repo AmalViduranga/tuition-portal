@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function resetPassword(formData: FormData) {
   const password = String(formData.get("password") ?? "");
@@ -35,8 +36,9 @@ export async function resetPassword(formData: FormData) {
     return { error: "Could not reset your password. Please request a new reset link and try again." };
   }
 
-  // Also clear the flag in profiles table
-  await supabase
+  // Also clear the flag in profiles table. Protected profile flags are written by the
+  // server only; the password update above already succeeded for this user.
+  await createAdminClient()
     .from("profiles")
     .update({ must_change_password: false })
     .eq("id", user.id);

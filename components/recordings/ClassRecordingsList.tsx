@@ -15,7 +15,7 @@ export default function ClassRecordingsList({ recordings, highlight }: ClassReco
 
   if (recordings.length === 0) {
     return (
-      <div className="py-8 text-center text-slate-500">
+      <div className="py-8 text-center text-slate-500 dark:text-slate-400">
         <p className="text-sm">No recordings available for this class yet.</p>
       </div>
     );

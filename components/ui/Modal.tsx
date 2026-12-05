@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useEffect, useCallback } from "react";
+import { useId } from "react";
+import { useFocusTrap } from "./useFocusTrap";
 
 interface ModalProps {
   isOpen: boolean;
@@ -20,23 +21,9 @@ export default function Modal({
   footer,
   size = "md",
 }: ModalProps) {
-  const handleEscape = useCallback(
-    (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    },
-    [onClose]
-  );
-
-  useEffect(() => {
-    if (isOpen) {
-      document.addEventListener("keydown", handleEscape);
-      document.body.style.overflow = "hidden";
-    }
-    return () => {
-      document.removeEventListener("keydown", handleEscape);
-      document.body.style.overflow = "unset";
-    };
-  }, [isOpen, handleEscape]);
+  const titleId = useId();
+  // Escape closes, focus stays inside while open and returns to the opener, page scroll locks.
+  const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, { onEscape: onClose });
 
   if (!isOpen) return null;
 
@@ -55,14 +42,16 @@ export default function Modal({
       }}
     >
       <div
-        className={`flex flex-col w-full ${sizes[size]} max-h-[90vh] rounded-lg bg-card border border-border`}
+        ref={dialogRef}
+        tabIndex={-1}
+        className={`flex flex-col w-full ${sizes[size]} max-h-[90vh] rounded-lg bg-card border border-border outline-none`}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="modal-title"
+        aria-labelledby={titleId}
       >
         {/* Header - Fixed at Top */}
         <div className="flex items-center justify-between border-b border-border px-6 py-4 shrink-0">
-          <h2 id="modal-title" className="text-lg font-bold text-foreground tracking-tight">
+          <h2 id={titleId} className="text-lg font-bold text-foreground tracking-tight">
             {title}
           </h2>
           <button

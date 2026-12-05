@@ -45,8 +45,8 @@ export async function createStudentAccount(input: {
   if (!password) {
     generatedPassword = generateTemporaryPassword();
     password = generatedPassword;
-  } else if (password.length < 6) {
-    return { ok: false, error: "Password must be at least 6 characters, or leave blank to auto-generate one." };
+  } else if (password.length < 8) {
+    return { ok: false, error: "Password must be at least 8 characters, or leave blank to auto-generate one." };
   }
 
   const adminClient = createAdminClient();

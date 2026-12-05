@@ -19,12 +19,23 @@ export default defineConfig({
     video: 'on-first-retry',
   },
 
-  webServer: process.env.CI ? {
-    command: 'npm run start',
-    url: 'http://localhost:3000',
-    reuseExistingServer: false,
-    timeout: 120 * 1000,
-  } : undefined,
+  // In CI the app talks to the local fixture proxy (synthetic, non-secret Supabase settings
+  // come from the workflow), so the homepage tests control their lesson data and nothing ever
+  // reaches a real database. Real sign-in checks run locally against a disposable stack.
+  webServer: process.env.CI ? [
+    {
+      command: 'node tests/e2e/support/supabase-fixture-proxy.mjs',
+      url: 'http://127.0.0.1:54400/__e2e/health',
+      reuseExistingServer: false,
+      timeout: 30 * 1000,
+    },
+    {
+      command: 'npm run start',
+      url: 'http://localhost:3000',
+      reuseExistingServer: false,
+      timeout: 120 * 1000,
+    },
+  ] : undefined,
 
   projects: [
     {
